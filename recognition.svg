@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="416" viewBox="0 0 1200 416">
+<rect width="1200" height="416" fill="#f6f4ee"/>
+<g font-family="Arial,sans-serif" fill="#191923">
+<text x="36" y="78" font-weight="bold" font-size="52" letter-spacing="-2">Achievements</text>
+<path d="M36 108H1164M400 108V390M800 108V390M36 390H1164" stroke="#191923" opacity=".17" fill="none"/>
+<g text-anchor="middle"><g transform="translate(200 211)"><g transform="rotate(-5)"><svg x="-61" y="-67" width="122" height="134" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 174" aria-hidden="true" style="color:#833912" fill="none" stroke="currentColor">
+<rect x="6" y="6" width="148" height="162" fill="#ffe2ad" stroke="#ffe2ad" stroke-dasharray="0.1 12" stroke-linecap="round" stroke-width="11"/>
+<rect x="14" y="14" width="132" height="146" stroke-width="1.6"/>
+<rect x="18" y="18" width="124" height="138" stroke-width=".6"/>
+<circle cx="80" cy="78" r="48" stroke-width="1" opacity=".4"/>
+<path d="M26 69L80 44L134 69L80 94Z" fill="currentColor"/>
+<path d="M48 88L80 103L112 88V109Q80 128 48 109Z" fill="currentColor"/>
+<path d="M80 67L126 77V106" stroke-width="3"/><circle cx="126" cy="108" r="4" fill="currentColor"/>
+<path d="M77 67L121 76" stroke="#fff0ca" stroke-width="2"/>
+<text x="80" y="149" font-size="9" letter-spacing="1.6" font-family="monospace" text-anchor="middle" stroke="none" fill="currentColor">ACADEMIC</text>
+</svg></g><text y="116" font-size="23" font-weight="bold">Reliance Foundation</text><text y="146" fill="#57555d" font-size="16">Undergraduate Scholarship · 2024–25</text></g><g transform="translate(600 211)"><g transform="rotate(4)"><svg x="-61" y="-67" width="122" height="134" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 174" aria-hidden="true" style="color:#273d79" fill="none" stroke="currentColor">
+<rect x="6" y="6" width="148" height="162" fill="#d6e2fb" stroke="#d6e2fb" stroke-dasharray="0.1 12" stroke-linecap="round" stroke-width="11"/>
+<rect x="14" y="14" width="132" height="146" stroke-width="1.6"/>
+<rect x="18" y="18" width="124" height="138" stroke-width=".6"/>
+<text y="64" x="80" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" letter-spacing="3" fill="currentColor" stroke="none">TOP</text>
+<text x="79" y="107" text-anchor="middle" font-family="Georgia,serif" font-size="56" fill="currentColor" stroke="none">20</text><g transform="translate(80 82) scale(1 1)"><path d="M-3 53Q-68 32 -43 -28" stroke-width="2"/>
+<path transform="rotate(-65) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(-50) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(-35) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(-20) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(-5) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(10) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(25) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/></g><g transform="translate(80 82) scale(-1 1)"><path d="M-3 53Q-68 32 -43 -28" stroke-width="2"/>
+<path transform="rotate(-65) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(-50) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(-35) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(-20) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(-5) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(10) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/><path transform="rotate(25) translate(-48 0)" d="M0 0Q-10 -6 -10 -18Q-1 -13 0 0M0 0Q1 -13 10 -16Q8 -5 0 0" fill="currentColor" stroke="none"/></g>
+<text x="80" y="149" font-size="9" letter-spacing="1.6" font-family="monospace" text-anchor="middle" stroke="none" fill="currentColor">GEN AI</text>
+</svg></g><text y="116" font-size="23" font-weight="bold">GDG GenAI Study Jam</text><text y="146" fill="#57555d" font-size="16">Ranked among the top 20 participants</text></g><g transform="translate(1000 211)"><g transform="rotate(-3)"><svg x="-61" y="-67" width="122" height="134" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 174" aria-hidden="true" style="color:#125448" fill="none" stroke="currentColor">
+<rect x="6" y="6" width="148" height="162" fill="#cceadf" stroke="#cceadf" stroke-dasharray="0.1 12" stroke-linecap="round" stroke-width="11"/>
+<rect x="14" y="14" width="132" height="146" stroke-width="1.6"/>
+<rect x="18" y="18" width="124" height="138" stroke-width=".6"/>
+<path d="M43 129H117M59 129L80 64L101 129M65 115L89 95H71L95 115Z" stroke-width="4"/>
+<circle cx="80" cy="63" r="6" fill="currentColor"/><g class="broadcast" style="animation-delay:0s" stroke-width="3"><path transform="translate(80 63) scale(1 1)" d="M15 -14q11 14 0 28"/><path transform="translate(80 63) scale(-1 1)" d="M15 -14q11 14 0 28"/></g><g class="broadcast" style="animation-delay:0.42s" stroke-width="3"><path transform="translate(80 63) scale(1 1)" d="M25 -23q19 23 0 46"/><path transform="translate(80 63) scale(-1 1)" d="M25 -23q19 23 0 46"/></g><g class="broadcast" style="animation-delay:0.84s" stroke-width="3"><path transform="translate(80 63) scale(1 1)" d="M35 -32q27 32 0 64"/><path transform="translate(80 63) scale(-1 1)" d="M35 -32q27 32 0 64"/></g>
+<text x="80" y="149" font-size="9" letter-spacing="1.6" font-family="monospace" text-anchor="middle" stroke="none" fill="currentColor">RADIO</text>
+</svg></g><text y="116" font-size="23" font-weight="bold">Amateur radio</text><text y="146" fill="#57555d" font-size="16">Passed the Restricted Grade exam</text></g></g></g></svg>

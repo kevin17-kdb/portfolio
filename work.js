@@ -215,26 +215,10 @@ keys.forEach((btn,i)=>{
   btn.onpointerenter=e=>{if(e.pointerType==='mouse')layer(i)};
 });
 layer(0);
-select('.seal').innerHTML=`<svg viewBox="-230 -230 460 460" fill="none" stroke="#eccc9d">
-<circle r="211" opacity=".45"/><circle r="183"/><circle r="164" opacity=".4"/>
-<g class="spin" style="--period:55s">${repeat(100,i=>`<path transform="rotate(${3.6*i})" d="M0 -206v${i%5?6:15}"/>`)}</g>
-<g class="spin" style="--period:36s">${repeat(30,i=>`<ellipse rx="148" ry="61" opacity=".62" transform="rotate(${i*6})"/>`)}</g>
-<path fill="#ffe1b7" d="M0 -49Q2 -3 46 0Q2 3 0 49Q-2 3 -46 0Q-2 -3 0 -49"/></svg>`;
+// Let each recognition illustration settle into place on first view.
 const reveal=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
   if(!isIntersecting)return;
   reveal.unobserve(target);
-  if(!paused)target.animate([{opacity:0,transform:'translateY(35px)'},{opacity:1,transform:'translateY(0)'}],{duration:730,easing:'ease-out'});
-}),{threshold:.12});
-document.querySelectorAll('.records li,.records h3,.seal,.stack').forEach(el=>reveal.observe(el));
-
-// The two preview windows lead straight to the featured project, even after filtering.
-document.querySelectorAll('.desk button').forEach(btn=>btn.onclick=()=>{
-  filters.forEach((filter,i)=>filter.setAttribute('aria-pressed',i===0));
-  render('All');
-  const target=Number(btn.dataset.project);
-  if(paused || gallery.offsetHeight<=room.offsetHeight){
-    gallery.scrollIntoView({behavior:'instant'});
-  }
-  go(target);
-  deck.focus({preventScroll:true});
-});
+  if(!paused)target.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],{duration:620,easing:'ease-out'});
+}),{threshold:.08});
+document.querySelectorAll('.award, .credentials li, .stack').forEach(el=>reveal.observe(el));
