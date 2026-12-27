@@ -7,24 +7,6 @@ const projects = [
   ['Veil','VLSI','SystemVerilog · AXI4-Stream','A streaming video filter that masks sensitive regions as pixels arrive. The hardware uses the same rectangle coordinates as the screen-sharing editor.','Veil','#774937'],
   ['Rift','Software','C++20 · WebAssembly','Replays market data to check whether a decision relied on stale prices or a gap in the order book feed.','rwp','#30517e']
 ];
-const repeat=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('');
-function artwork(i){
-  let content;
-  if(i===0)content=repeat(4,j=>`<path transform="translate(${j*22-33} 0)" d="M-63 -54L-16 47Q0 76 16 47L63 -54" stroke-width="13" opacity="${1-j*.21}"/>`);
-  if(i===1)content=repeat(13,j=>`<path d="M${j*9-54} -55v-20l${(j-6)*5} -25M${j*9-54} 55v20l${(j-6)*5} 25M-55 ${j*9-54}h-24l-35 ${(j-6)*6}h-170M55 ${j*9-54}h24l35 ${(j-6)*6}h170" opacity=".48"/>`)+
-  '<rect x="-55" y="-55" width="110" height="110" rx="10"/><rect x="-44" y="-44" width="88" height="88" rx="5"/><text text-anchor="middle" y="7" fill="white" stroke="none" font-family="monospace" font-size="21">RV32I</text>';
-  if(i===2 || i===6)content=repeat(100,j=>{
-    const h=5+Math.abs(sin(j*.31))*(i===2?120*Math.exp(-((j-51)**2)/130):42)+13*cos(j*7)**2;
-    return `<path d="M${j*5-250} ${i===2?h/2:40*sin(j*.11)}v${-h}" stroke-width="2.5" opacity="${.45+.45*sin(j*.17)**2}"/>`;
-  });
-  if(i===3)content=repeat(6,j=>repeat(4,k=>{
-    const x=j*62-155,y=k*39-58;
-    return `<circle cx="${x}" cy="${y}" r="4" fill="white"/>`+(j===5?'':repeat(2,m=>`<path d="M${x} ${y}L${x+62} ${((k*2+m)%4)*39-58}" opacity=".45"/>`));
-  }));
-  if(i===4)content=repeat(10,j=>`<g transform="rotate(${36*j})"><path d="M0 20L0 68 40 55Z" opacity=".55"/><circle cy="68" r="7" fill="#70bdff"/></g>`)+'<circle r="20"/><circle r="8" fill="white"/>';
-  if(i===5)content=repeat(21,j=>repeat(9,k=>`<rect x="${j*13-136}" y="${k*13-58}" width="11" height="11" stroke="none" fill="#ffcb99" opacity="${.1+.6*sin(j+k*3)**2}"/>`))+'<rect x="-80" y="-31" width="160" height="62" fill="#0a101c"/>';
-  return `<div class="cover" aria-hidden="true" style="--tint:${projects[i][5]}"><svg viewBox="-265 -100 530 200" fill="none" stroke="#d0efff" stroke-width="1.4" stroke-linecap="round">${content}</svg></div>`;
-}
 const demo = [
   null,
   ['ALU fault duration',['None','Transient','Persistent'],['Normal execution. No retry.','One retry restores the result at a cost of one cycle.','After two failed retries the processor stops before storing a bad result.']],
@@ -66,19 +48,30 @@ modal.onclick=e=>{
 const deck=select('#deck'), gallery=select('#projects'),room=select('.showroom');
 const filters=document.querySelectorAll('#filters button');
 let shown=[],index=-1,startX=null;
-const labels=['Workspace','Fault injection','Burst replay','Decoder comparison','Campus assistant','Privacy regions','Feed recovery'];
-const readings=[['Today','Plan the week','Review pull requests','Prepare lab notes'],['RV32I','Fetch','Decode','Execute'],['p99 latency','Baseline','Candidate','Reproduction'],['64 states','Hard decision','Soft decision','FPGA area'],['AgentX','Documents','Timetable','Room finder'],['Video input','Region 01','Region 02','Output'],['Order book','Snapshot','Sequence','Recovery']];
-function preview(i){
-  const [name,,,,,color]=projects[i], [metric,...rows]=readings[i];
-  return `<div class="screen" style="--tint:${color}" aria-hidden="true">
-  <div class="barline">● ● ● <strong>${name}</strong></div>
-  <div class="panel"><div><strong>${metric}</strong>${rows.map((s,k)=>`<div>${k?'○':'●'}　${s}</div>`).join('')}</div>
-  <div class="monitor"><small>${labels[i]}</small>${artwork(i)}
-  <div class="trace"></div></div></div></div>`;
-}
 function show(n){
   if(n===index)return;
+  const direction=n>=index?1:-1;
+  const outgoing=deck.children[index];
+  const incoming=deck.children[n];
   index=n;
+  [...deck.children].forEach((el,k)=>{
+    el.classList.toggle('front',k===n);
+    el.classList.toggle('leaving',el===outgoing);
+    el.getAnimations().forEach(a=>a.cancel());
+  });
+  [...select('#steps').children].forEach((btn,k)=>btn.setAttribute('aria-pressed',k===n));
+  if(!paused){
+    const duration=920,easing='cubic-bezier(.23,.75,.22,1)';
+    if(outgoing)outgoing.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale('+(direction>0?2.3:.3)+')'}],{duration,easing});
+    incoming.animate([
+      {clipPath:'inset(32% 39% 32% 39% round 50% 50% 0 0)',transform:'scale(.52)',opacity:0},
+      {clipPath:'inset(12% 22% 12% 22% round 50% 50% 0 0)',opacity:1,offset:.46},
+      {clipPath:'inset(-15% -15% -15% -15% round 0%)',transform:'scale(1)',opacity:1}
+    ],{duration,easing});
+    deck.classList.remove('pass');
+    void deck.offsetWidth;
+    deck.classList.add('pass');
+  }
   const i=shown[n], [name,type,stack,desc,repo]=projects[i];
   select('#position').textContent='0'+(index+1)+' / 0'+shown.length;
   select('#caption').innerHTML=`<div><small>${type} · ${stack}</small><h3>${name}</h3></div>
@@ -88,43 +81,41 @@ function show(n){
   select('#prev').disabled=n===0;
   select('#next').disabled=n===shown.length-1;
   room.style.setProperty('--glow',projects[i][5]);
+  room.style.setProperty('--ink',inks[i]);
   if(!paused)select('#caption').animate([{opacity:.25,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:340});
 }
-function place(progress){
-  show(Math.round(progress));
-  [...deck.children].forEach((el,n)=>{
-    const delta=n-progress,dist=Math.abs(delta);
-    el.style.zIndex=10-Math.round(dist*2);
-    const stack=innerWidth<680;
-    el.style.opacity=clamp(1-dist*(stack ? .68 : .42));
-    el.style.transform=stack?'translateY('+ (delta<0?delta*14:delta*38)+'%) scale('+(1-.1*Math.min(dist,2))+')':'translate3d('+delta*82+'%,'+Math.min(dist,1)*7+'%,'+(-dist*160)+'px) rotateY('+(-delta*22)+'deg) scale('+(1-Math.min(dist,1)*.12)+')';
-  });
-}
+function place(progress){show(Math.round(progress))}
+let entered=false;
 function update(){
-  select("header").classList.toggle("scrolled",scrollY>50);
-  if(!paused && gallery.offsetHeight>room.offsetHeight){
-    const distance=gallery.offsetHeight-room.offsetHeight;
-    const q=clamp(-gallery.getBoundingClientRect().top/Math.max(distance,1))*(shown.length-1);
-    const f=q%1;
-    place(Math.floor(q)+f*f*(3-2*f));
-  }
-  const year=select('.year div');
-  const events=[...select('.events').children];
-  const n=events.filter(el=>el.getBoundingClientRect().top<innerHeight*.52).length;
-  year.style.transform='translateY(-'+Math.max(0,n-1)*100/3+'%)';
-  events.forEach((el,i)=>el.classList.toggle('now',i===Math.max(0,n-1)));
+  select('header').classList.toggle('scrolled',scrollY>50);
+  const distance=gallery.offsetHeight-room.offsetHeight;
+  const top=gallery.getBoundingClientRect().top;
+  if(!paused && distance>0){
+    room.style.setProperty('--entry',clamp(1-top/(room.offsetHeight*.65)));
+    if(!entered && top < room.offsetHeight*.32 && top>0){
+      entered=true;
+      deck.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:840,easing:'cubic-bezier(.2,.8,.3,1)'});
+      deck.classList.remove('pass');
+      void deck.offsetWidth;
+      deck.classList.add('pass');
+    }
+    if(top>room.offsetHeight*.95)entered=false;
+    place(clamp(-top/distance)*(shown.length-1));
+  }else room.style.setProperty('--entry',1);
 }
 function go(n){
   n=Math.max(0,Math.min(shown.length-1,n));
   if(paused || gallery.offsetHeight<=room.offsetHeight){place(n);return}
-  scrollTo({top:scrollY+gallery.getBoundingClientRect().top+n*(gallery.offsetHeight-room.offsetHeight)/(shown.length-1),behavior:'smooth'});
+  place(n);
+  scrollTo({top:scrollY+gallery.getBoundingClientRect().top+n*(gallery.offsetHeight-room.offsetHeight)/(shown.length-1),behavior:'instant'});
 }
 function render(filter){
   shown=projects.map((_,i)=>i).filter(i=>filter==='All'||projects[i][1]===filter);
   index=-1;
   gallery.style.setProperty('--count',shown.length-1);
-  deck.innerHTML=shown.map(i=>`<button tabindex="-1" aria-label="Show ${projects[i][0]}">${preview(i)}</button>`).join('');
-  [...deck.children].forEach((el,i)=>el.onclick=()=>go(i));
+  deck.innerHTML=shown.map(i=>'<div class="picture" aria-hidden="true">'+illustration(i)+'</div>').join('');
+  select('#steps').innerHTML=shown.map(i=>'<button aria-label="Show '+projects[i][0]+'">'+projects[i][0]+'</button>').join('');
+  [...select('#steps').children].forEach((el,k)=>el.onclick=()=>go(k));
   place(0);
 }
 select('#caption').onclick=e=>{if(e.target.hasAttribute('data-demo'))openDemo(+e.target.dataset.demo)};
@@ -133,7 +124,14 @@ select('#next').onclick=()=>go(index+1);
 deck.onkeydown=e=>{
   if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(index+(e.key==='ArrowLeft'?-1:1))}
 };
-deck.onpointerdown=e=>{startX=e.clientX};
+deck.onpointermove=e=>{
+  if(paused||e.pointerType!=='mouse')return;
+  const box=deck.getBoundingClientRect();
+  deck.style.setProperty('--rx',8*(.5-(e.clientY-box.top)/box.height)+'deg');
+  deck.style.setProperty('--ry',12*((e.clientX-box.left)/box.width-.5)+'deg');
+};
+deck.onpointerleave=()=>{deck.style.setProperty('--rx','0deg');deck.style.setProperty('--ry','0deg')};
+deck.onpointerdown=e=>{startX=e.clientX;deck.setPointerCapture(e.pointerId)};
 deck.onpointercancel=()=>startX=null;
 let swiped=false;
 deck.onpointerup=e=>{
@@ -154,7 +152,7 @@ filters.forEach(btn=>btn.onclick=()=>{
   scrollTo({top,behavior:'instant'});
 });
 render('All');
-addEventListener('portfolio-motion',()=>{if(!paused)update()});
+addEventListener('portfolio-motion',update);
 addEventListener('scroll',update,{passive:true});
 addEventListener('resize',update);
 update();
@@ -176,3 +174,47 @@ function highlight(){
 }
 addEventListener('scroll',highlight,{passive:true});
 highlight();
+const skills=[
+ ['Interfaces','React · Next.js · TypeScript · JavaScript','Viora','I built a shared planner with different controls for each workspace role.'],
+ ['APIs & AI','Node.js · Express · Java · Spring Boot · Python · LangGraph · MongoDB · SQL','CampusGenie','I connected a chat interface to agents that search campus documents.'],
+ ['Systems','C++ · C · Linux · Docker · Git · CMake','LatencyBreaker','I replayed the same order bursts against two builds to isolate timing changes.'],
+ ['Digital design','Verilog · SystemVerilog · RTL · Vivado · Cadence','ReSilicon','I designed a five-stage pipeline that retries faulty arithmetic operations.'],
+ ['Verification','Verilator · Icarus Verilog · GTKWave · Yosys · OpenSTA','Trellis64','I tested two decoders against identical noisy inputs and compared bit errors.']
+];
+const layers=select('#layers'),board=select('.board');
+layers.innerHTML=skills.map(([title,tools,name,story],i)=>`<button aria-expanded="false"><small>0${i+1}</small>${title}<span>+</span></button>
+<div hidden><p>${tools}</p><p><strong>${name}</strong> · ${story}</p></div>`).join('');
+board.innerHTML=`<svg viewBox="0 0 600 590" fill="none">
+${repeat(5,j=>`<g class="sheet" style="--j:${4-j}">
+<path d="M60 282L300 173L540 282V299L300 411L60 299Z" fill="#292855" stroke="#9594da"/>
+<path d="M60 282L300 173L540 282L300 394Z" fill="currentColor" stroke="#abafff"/>
+${repeat(9,k=>`<path class="stream" d="M${108+k*20} ${282+k*9}l64 -30h52l102 -48" stroke="#cccaff" fill="none"/>`)}
+<path d="M218 282L300 244L382 282L300 320Z" fill="#100f2c" stroke="#fff"/>
+<text x="300" y="290" font-size="24" font-family="monospace" fill="white" text-anchor="middle">0${5-j}</text></g>`)}
+</svg>`;
+const keys=[...layers.querySelectorAll('button')];
+function layer(n){
+  keys.forEach((btn,i)=>{
+    btn.setAttribute('aria-expanded',i===n);
+    btn.lastElementChild.textContent=i===n?'−':'+';
+    btn.nextElementSibling.hidden=i!==n;
+  });
+  [...board.querySelectorAll('.sheet')].forEach((el,j)=>{
+    const d=4-j-n;
+    el.classList.toggle('live',!d);
+    el.style.transform='translateY('+((2-j)*55+Math.sign(d)*50)+'px)';
+  });
+}
+keys.forEach((btn,i)=>btn.onclick=()=>layer(i));
+layer(0);
+select('.seal').innerHTML=`<svg viewBox="-230 -230 460 460" fill="none" stroke="#eccc9d">
+<circle r="211" opacity=".45"/><circle r="183"/><circle r="164" opacity=".4"/>
+<g class="spin" style="--period:55s">${repeat(100,i=>`<path transform="rotate(${3.6*i})" d="M0 -206v${i%5?6:15}"/>`)}</g>
+<g class="spin" style="--period:36s">${repeat(30,i=>`<ellipse rx="148" ry="61" opacity=".62" transform="rotate(${i*6})"/>`)}</g>
+<path fill="#ffe1b7" d="M0 -49Q2 -3 46 0Q2 3 0 49Q-2 3 -46 0Q-2 -3 0 -49"/></svg>`;
+const reveal=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+  if(!isIntersecting)return;
+  reveal.unobserve(target);
+  if(!paused)target.animate([{opacity:0,transform:'translateY(35px)'},{opacity:1,transform:'translateY(0)'}],{duration:730,easing:'ease-out'});
+}),{threshold:.12});
+document.querySelectorAll('.records li,.records h3,.seal,.stack').forEach(el=>reveal.observe(el));

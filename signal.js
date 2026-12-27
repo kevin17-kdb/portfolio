@@ -37,7 +37,7 @@ function paint(){
   const water=pen.createLinearGradient(0,850,0,1200);
   water.addColorStop(0,'#ffa88d');water.addColorStop(.38,'#8069bd');water.addColorStop(1,'#101536');
   pen.fillStyle=water;pen.fillRect(0,850,760,350);
-  pen.save();pen.globalAlpha=.59;pen.translate(0,1700);pen.scale(1,-1);
+  pen.save();pen.beginPath();pen.rect(0,850,760,350);pen.clip();pen.globalAlpha=.59;pen.translate(0,1700);pen.scale(1,-1);
   pen.drawImage(plate,0,0);pen.restore();
 }
 paint();
@@ -85,11 +85,11 @@ function renderSky(t){
 }
 function travel(){
   zoom=paused||select('#home').offsetHeight<=scene.offsetHeight?0:clamp(-select('#home').getBoundingClientRect().top/Math.max(1,select('#home').offsetHeight-scene.offsetHeight));
-  const size=1+zoom**4*Math.max(6,w/Math.max(1,door.offsetWidth)*1.25);
+  const size=1+zoom**3*Math.max(6,w/Math.max(1,door.offsetWidth)*1.25);
   door.style.transform='translate('+px*12+'px,'+py*8+'px) scale('+size+')';
   titles.style.opacity=clamp(1-zoom*4);
   titles.style.transform='scale('+(1+zoom*.65)+')';
-  facts.style.opacity=clamp((zoom-.17)*8)*clamp((.72-zoom)*7);
+  facts.style.opacity=clamp((zoom-.17)*8)*clamp((.54-zoom)*9);
   facts.style.transform='scale('+(.82+zoom*.48)+')';
   scene.style.setProperty('--fade',clamp((zoom-.79)*5));
 }
@@ -97,7 +97,7 @@ function tick(now){
   if(now-last>=32){
     clock+=Math.min(64,now-last)*.001;last=now;
     if(scene.getBoundingClientRect().bottom>0)renderSky(clock);
-    simulateBalls();
+    
   }
   frameId=requestAnimationFrame(tick);
 }
@@ -115,55 +115,6 @@ setInterval(()=>{
   role.animate([{transform:'rotateX(-105deg)',opacity:0},{transform:'rotateX(0)',opacity:1}],{duration:680,easing:'cubic-bezier(.2,.9,.25,1.15)'});
 },2450);
 
-// Equal mass discs with gravity, boundary constraints and pairwise impulses.
-const play=select('#play');
-let balls=[],held=null,active=false,steps=0;
-function drop(){
-  const labels='C++|Python|Java|React|RTL|Vivado|Verilog|SQL|Docker|Git|RISC-V|Node.js|C|ARM|FPGA|Linux|FastAPI|AI / ML|Cadence|TypeScript'.split('|');
-  const r=Math.min(58,play.clientWidth/10,play.clientHeight/8);
-  play.replaceChildren();steps=420;held=null;
-  balls=labels.map((label,j)=>{
-    const el=document.createElement('div');
-    el.textContent=label;play.append(el);
-    el.style.width=2*r+'px';el.style.fontSize=r*.32+'px';
-    const cols=Math.floor(play.clientWidth/(2*r));
-    const b={el,r,x:r+2*r*(j%cols),y:paused?play.clientHeight-r-2*r*Math.floor(j/cols):-r-2.4*r*Math.floor(j/cols),vx:Math.random()*10-5,vy:0};
-    el.onpointerdown=e=>{if(paused)return;held=b;el.setPointerCapture(e.pointerId)};
-    el.onpointermove=e=>{
-      if(held!==b)return;
-      const rect=play.getBoundingClientRect();
-      const x=Math.min(rect.width-r,Math.max(r,e.clientX-rect.left)),y=Math.min(rect.height-r,Math.max(r,e.clientY-rect.top));
-      b.vx=Math.max(-18,Math.min(18,x-b.x));b.vy=Math.max(-18,Math.min(18,y-b.y));b.x=x;b.y=y;
-    };
-    el.onlostpointercapture=()=>{held=null;steps=240};
-    el.style.transform='translate('+(b.x-r)+'px,'+(b.y-r)+'px)';
-    return b;
-  });
-}
-function simulateBalls(){
-  if(!active||(!held&&steps--<=0))return;
-  const W=play.clientWidth,H=play.clientHeight;
-  for(const b of balls)if(b!==held){b.vy+=.85;b.x+=b.vx;b.y+=b.vy}
-  for(let pass=0;pass<4;pass++)balls.forEach((b,i)=>{
-    for(let j=0;j<i;j++){
-      const a=balls[j],x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y)||.01;
-      if(d>=b.r*2)continue;
-      const nx=x/d,ny=y/d,weight=(held===a||held===b)?1:.5;
-      const offset=(b.r*2-d)*weight;
-      const force=Math.min(0,(b.vx-a.vx)*nx+(b.vy-a.vy)*ny)*1.55*weight;
-      if(a!==held){a.x-=offset*nx;a.y-=offset*ny;a.vx+=force*nx;a.vy+=force*ny}
-      if(b!==held){b.x+=offset*nx;b.y+=offset*ny;b.vx-=force*nx;b.vy-=force*ny}
-    }
-    if(b.x<b.r||b.x>W-b.r){b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.vx*=-.69}
-    if(b.y>H-b.r){b.y=H-b.r;b.vy*=-.56;b.vx*=.92}
-  });
-  for(const b of balls)b.el.style.transform='translate('+(b.x-b.r)+'px,'+(b.y-b.r)+'px)';
-}
-new IntersectionObserver(([entry])=>{
-  active=entry.isIntersecting;
-  if(active&&!balls.length)drop();
-}).observe(play);
-select('#drop').onclick=drop;
 function syncMotion(){
   cancelAnimationFrame(frameId);
   document.body.classList.toggle('still',paused);
@@ -172,7 +123,7 @@ function syncMotion(){
   else role.textContent=roles[currentRole];
   if(!paused)frameId=requestAnimationFrame(tick);
   resizeSky();travel();
-  if(balls.length)drop();
+  
   dispatchEvent(new Event('portfolio-motion'));
 }
 select('#motion').onclick=()=>{paused=!paused;syncMotion()};
