@@ -1,14 +1,14 @@
-# portfolio
+# Pavan Sai · Software & VLSI
 
-Adabala Pavan Sai Phani Sri Tej · Software engineering and VLSI
+![Animated illustration of the opening scene](preview.svg)
 
-Open index.html directly or run `python -m http.server 8080` from this folder. Any static host can serve the repository root. No dependencies, keys or build command are required.
+The graphic above is an animated illustration. To use the interactive portfolio, open **index.html** with the other files in the same folder, or serve the repository root with `python -m http.server 8080`. No build step, API keys or external dependencies.
 
-- index.html contains the profile and navigation.
-- style.css controls responsive layout and motion preferences.
-- signal.js renders a draggable 3D surface. Use the arrows to change shape and the pause button to stop motion.
-- work.js contains the projects, source links and interactive examples.
+- Scroll through the arch to explore seven projects. Use the filters, arrow keys while the gallery is focused, or swipe on a phone.
+- Drag and throw the skill badges. **Drop again** resets the simulation.
+- Scroll through the education timeline to roll the year display.
+- Pause motion on the opening screen. Reduced motion starts paused and the project arrows still work.
 
-Viora runs on a separate Render service. The other examples illustrate the project concepts in the browser. They do not execute RTL, replay a live market feed or call AI services. The source links lead to the full implementations.
+The gallery uses illustrative interfaces. Viora links to the hosted workspace. Other examples illustrate selected behaviors locally without executing RTL, replaying live market feeds or contacting AI services. The source links open their full implementations.
 
-After editing, check project filters (4 software and 3 VLSI projects), keyboard navigation, dialog dismissal, motion preferences and the mobile menu.
+Edit profile details in index.html, project data and gallery behavior in work.js, drawing and physics in signal.js, and layout in style.css.

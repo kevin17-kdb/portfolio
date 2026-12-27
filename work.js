@@ -63,21 +63,101 @@ modal.onclick=e=>{
   const rect=modal.getBoundingClientRect();
   if(e.target===modal && (e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom))modal.close();
 };
-function render(filter){
-  select('#grid').innerHTML=projects.map(([name,type,stack,desc,repo],i)=>
-    filter!=='All' && filter!==type?'':`<article>${artwork(i)}<div class="copy"><small>${type} / ${stack}</small>
-    <h3>${name}</h3><p>${desc}</p><div class="actions">
-    ${repo?`<button data-demo="${i}" aria-label="Explore ${name}">Explore demo →</button>
-    <a href="https://github.com/kevin17-kdb/${repo}" target="_blank" rel="noopener">GitHub ↗</a>`:
-    '<a href="https://viora-zipy.onrender.com/" target="_blank" rel="noopener">Launch Viora ↗</a>'}</div></div></article>`).join('');
-}
-select('#grid').onclick=e=>{if(e.target.hasAttribute('data-demo'))openDemo(+e.target.dataset.demo)};
+const deck=select('#deck'), gallery=select('#projects'),room=select('.showroom');
 const filters=document.querySelectorAll('#filters button');
+let shown=[],index=-1,startX=null;
+const labels=['Workspace','Fault injection','Burst replay','Decoder comparison','Campus assistant','Privacy regions','Feed recovery'];
+const readings=[['Today','Plan the week','Review pull requests','Prepare lab notes'],['RV32I','Fetch','Decode','Execute'],['p99 latency','Baseline','Candidate','Reproduction'],['64 states','Hard decision','Soft decision','FPGA area'],['AgentX','Documents','Timetable','Room finder'],['Video input','Region 01','Region 02','Output'],['Order book','Snapshot','Sequence','Recovery']];
+function preview(i){
+  const [name,,,,,color]=projects[i], [metric,...rows]=readings[i];
+  return `<div class="screen" style="--tint:${color}" aria-hidden="true">
+  <div class="barline">● ● ● <strong>${name}</strong></div>
+  <div class="panel"><div><strong>${metric}</strong>${rows.map((s,k)=>`<div>${k?'○':'●'}　${s}</div>`).join('')}</div>
+  <div class="monitor"><small>${labels[i]}</small>${artwork(i)}
+  <div class="trace"></div></div></div></div>`;
+}
+function show(n){
+  if(n===index)return;
+  index=n;
+  const i=shown[n], [name,type,stack,desc,repo]=projects[i];
+  select('#position').textContent='0'+(index+1)+' / 0'+shown.length;
+  select('#caption').innerHTML=`<div><small>${type} · ${stack}</small><h3>${name}</h3></div>
+  <div><p>${desc}</p><div class="actions">${repo?`<button data-demo="${i}">Explore demo →</button>
+  <a href="https://github.com/kevin17-kdb/${repo}" target="_blank" rel="noopener">GitHub ↗</a>`:
+  '<a href="https://viora-zipy.onrender.com/" target="_blank" rel="noopener">Launch Viora ↗</a>'}</div></div>`;
+  select('#prev').disabled=n===0;
+  select('#next').disabled=n===shown.length-1;
+  room.style.setProperty('--glow',projects[i][5]);
+  if(!paused)select('#caption').animate([{opacity:.25,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:340});
+}
+function place(progress){
+  show(Math.round(progress));
+  [...deck.children].forEach((el,n)=>{
+    const delta=n-progress,dist=Math.abs(delta);
+    el.style.zIndex=10-Math.round(dist*2);
+    const stack=innerWidth<680;
+    el.style.opacity=clamp(1-dist*(stack ? .68 : .42));
+    el.style.transform=stack?'translateY('+ (delta<0?delta*14:delta*38)+'%) scale('+(1-.1*Math.min(dist,2))+')':'translate3d('+delta*82+'%,'+Math.min(dist,1)*7+'%,'+(-dist*160)+'px) rotateY('+(-delta*22)+'deg) scale('+(1-Math.min(dist,1)*.12)+')';
+  });
+}
+function update(){
+  select("header").classList.toggle("scrolled",scrollY>50);
+  if(!paused && gallery.offsetHeight>room.offsetHeight){
+    const distance=gallery.offsetHeight-room.offsetHeight;
+    const q=clamp(-gallery.getBoundingClientRect().top/Math.max(distance,1))*(shown.length-1);
+    const f=q%1;
+    place(Math.floor(q)+f*f*(3-2*f));
+  }
+  const year=select('.year div');
+  const events=[...select('.events').children];
+  const n=events.filter(el=>el.getBoundingClientRect().top<innerHeight*.52).length;
+  year.style.transform='translateY(-'+Math.max(0,n-1)*100/3+'%)';
+  events.forEach((el,i)=>el.classList.toggle('now',i===Math.max(0,n-1)));
+}
+function go(n){
+  n=Math.max(0,Math.min(shown.length-1,n));
+  if(paused || gallery.offsetHeight<=room.offsetHeight){place(n);return}
+  scrollTo({top:scrollY+gallery.getBoundingClientRect().top+n*(gallery.offsetHeight-room.offsetHeight)/(shown.length-1),behavior:'smooth'});
+}
+function render(filter){
+  shown=projects.map((_,i)=>i).filter(i=>filter==='All'||projects[i][1]===filter);
+  index=-1;
+  gallery.style.setProperty('--count',shown.length-1);
+  deck.innerHTML=shown.map(i=>`<button tabindex="-1" aria-label="Show ${projects[i][0]}">${preview(i)}</button>`).join('');
+  [...deck.children].forEach((el,i)=>el.onclick=()=>go(i));
+  place(0);
+}
+select('#caption').onclick=e=>{if(e.target.hasAttribute('data-demo'))openDemo(+e.target.dataset.demo)};
+select('#prev').onclick=()=>go(index-1);
+select('#next').onclick=()=>go(index+1);
+deck.onkeydown=e=>{
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(index+(e.key==='ArrowLeft'?-1:1))}
+};
+deck.onpointerdown=e=>{startX=e.clientX};
+deck.onpointercancel=()=>startX=null;
+let swiped=false;
+deck.onpointerup=e=>{
+  if(startX!==null&&Math.abs(e.clientX-startX)>36){
+    go(index+Math.sign(startX-e.clientX));
+    swiped=true;setTimeout(()=>swiped=false,350);
+  }
+  startX=null;
+};
+deck.addEventListener('click',e=>{
+  if(swiped&&e.detail) e.stopPropagation();
+  startX=null;
+},true);
 filters.forEach(btn=>btn.onclick=()=>{
+  const top=gallery.getBoundingClientRect().top+scrollY;
   filters.forEach(el=>el.setAttribute('aria-pressed',el===btn));
   render(btn.textContent);
+  scrollTo({top,behavior:'instant'});
 });
 render('All');
+addEventListener('portfolio-motion',()=>{if(!paused)update()});
+addEventListener('scroll',update,{passive:true});
+addEventListener('resize',update);
+update();
 const menu=select('#menu'), nav=select('nav');
 function toggle(open){
   nav.classList.toggle('open',open);
