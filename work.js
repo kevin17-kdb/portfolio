@@ -87,6 +87,12 @@ function show(n){
 function place(progress){show(Math.round(progress))}
 let entered=false;
 function update(){
+  const year=select('.year div');
+  const events=[...select('.events').children];
+  const n=events.filter(el=>el.getBoundingClientRect().top<innerHeight*.52).length;
+  year.style.transform='translateY(-'+Math.max(0,n-1)*100/3+'%)';
+  events.forEach((el,i)=>el.classList.toggle('now',i===Math.max(0,n-1)));
+
   select('header').classList.toggle('scrolled',scrollY>50);
   const distance=gallery.offsetHeight-room.offsetHeight;
   const top=gallery.getBoundingClientRect().top;
@@ -182,8 +188,7 @@ const skills=[
  ['Verification','Verilator · Icarus Verilog · GTKWave · Yosys · OpenSTA','Trellis64','I tested two decoders against identical noisy inputs and compared bit errors.']
 ];
 const layers=select('#layers'),board=select('.board');
-layers.innerHTML=skills.map(([title,tools,name,story],i)=>`<button aria-expanded="false"><small>0${i+1}</small>${title}<span>+</span></button>
-<div hidden><p>${tools}</p><p><strong>${name}</strong> · ${story}</p></div>`).join('');
+layers.innerHTML=skills.map(([title,tools],i)=>`<button aria-pressed="false"><small>0${i+1}</small><span><strong>${title}</strong><span>${tools}</span></span></button>`).join('');
 board.innerHTML=`<svg viewBox="0 0 600 590" fill="none">
 ${repeat(5,j=>`<g class="sheet" style="--j:${4-j}">
 <path d="M60 282L300 173L540 282V299L300 411L60 299Z" fill="#292855" stroke="#9594da"/>
@@ -192,12 +197,12 @@ ${repeat(9,k=>`<path class="stream" d="M${108+k*20} ${282+k*9}l64 -30h52l102 -48
 <path d="M218 282L300 244L382 282L300 320Z" fill="#100f2c" stroke="#fff"/>
 <text x="300" y="290" font-size="24" font-family="monospace" fill="white" text-anchor="middle">0${5-j}</text></g>`)}
 </svg>`;
+const example=select('#example');
 const keys=[...layers.querySelectorAll('button')];
 function layer(n){
+  example.innerHTML='<strong>'+skills[n][2]+'</strong> · '+skills[n][3];
   keys.forEach((btn,i)=>{
-    btn.setAttribute('aria-expanded',i===n);
-    btn.lastElementChild.textContent=i===n?'−':'+';
-    btn.nextElementSibling.hidden=i!==n;
+    btn.setAttribute('aria-pressed',i===n);
   });
   [...board.querySelectorAll('.sheet')].forEach((el,j)=>{
     const d=4-j-n;
@@ -205,7 +210,10 @@ function layer(n){
     el.style.transform='translateY('+((2-j)*55+Math.sign(d)*50)+'px)';
   });
 }
-keys.forEach((btn,i)=>btn.onclick=()=>layer(i));
+keys.forEach((btn,i)=>{
+  btn.onclick=btn.onfocus=()=>layer(i);
+  btn.onpointerenter=e=>{if(e.pointerType==='mouse')layer(i)};
+});
 layer(0);
 select('.seal').innerHTML=`<svg viewBox="-230 -230 460 460" fill="none" stroke="#eccc9d">
 <circle r="211" opacity=".45"/><circle r="183"/><circle r="164" opacity=".4"/>
