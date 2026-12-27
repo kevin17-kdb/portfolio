@@ -93,7 +93,7 @@ function update(){
   year.style.transform='translateY(-'+Math.max(0,n-1)*100/3+'%)';
   events.forEach((el,i)=>el.classList.toggle('now',i===Math.max(0,n-1)));
 
-  select('header').classList.toggle('scrolled',scrollY>50);
+  select('header').classList.toggle('scrolled',gallery.getBoundingClientRect().top<innerHeight*.53);
   const distance=gallery.offsetHeight-room.offsetHeight;
   const top=gallery.getBoundingClientRect().top;
   if(!paused && distance>0){
@@ -226,3 +226,15 @@ const reveal=new IntersectionObserver(entries=>entries.forEach(({target,isInters
   if(!paused)target.animate([{opacity:0,transform:'translateY(35px)'},{opacity:1,transform:'translateY(0)'}],{duration:730,easing:'ease-out'});
 }),{threshold:.12});
 document.querySelectorAll('.records li,.records h3,.seal,.stack').forEach(el=>reveal.observe(el));
+
+// The two preview windows lead straight to the featured project, even after filtering.
+document.querySelectorAll('.desk button').forEach(btn=>btn.onclick=()=>{
+  filters.forEach((filter,i)=>filter.setAttribute('aria-pressed',i===0));
+  render('All');
+  const target=Number(btn.dataset.project);
+  if(paused || gallery.offsetHeight<=room.offsetHeight){
+    gallery.scrollIntoView({behavior:'instant'});
+  }
+  go(target);
+  deck.focus({preventScroll:true});
+});
